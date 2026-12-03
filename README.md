@@ -48,8 +48,10 @@ that a custom integration is replacing a built-in one; that's expected.
 
 ## What you get
 
-**One sensor per package**, named after the package (or its tracking number if it has
-no name), for example `sensor.17track_package_new_headphones`.
+**One sensor per package.** Its entity ID uses the tracking number, which is unique,
+for example `sensor.17track_package_lx123456789fr`. Its display name uses the
+package's name in 17TRACK (or the tracking number if it has none), for example
+"17Track Package New headphones".
 
 - State: the package status (In Transit, Ready to be Picked Up, Delivered, …)
 - Attributes: location, latest tracking info, last update time, origin and destination

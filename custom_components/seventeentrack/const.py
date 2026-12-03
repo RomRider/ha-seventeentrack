@@ -30,7 +30,7 @@ ATTRIBUTION = "Data provided by 17track.net"
 DEFAULT_SCAN_INTERVAL = timedelta(minutes=10)
 
 UNIQUE_ID_TEMPLATE = "package_{0}_{1}"
-ENTITY_ID_TEMPLATE = "sensor.seventeentrack_package_{0}"
+ENTITY_ID_TEMPLATE = "sensor.17track_package_{0}"
 
 NOTIFICATION_DELIVERED_ID = "package_delivered_{0}"
 NOTIFICATION_DELIVERED_TITLE = "Package {0} delivered"

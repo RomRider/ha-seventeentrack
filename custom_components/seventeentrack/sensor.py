@@ -11,6 +11,7 @@ from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.typing import StateType
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
+from homeassistant.util import slugify
 
 from .const import (
     ATTR_DESTINATION_COUNTRY,
@@ -24,6 +25,7 @@ from .const import (
     ATTR_TRACKING_NUMBER,
     ATTRIBUTION,
     DOMAIN,
+    ENTITY_ID_TEMPLATE,
     LOGGER,
     NOTIFICATION_DELIVERED_ID,
     NOTIFICATION_DELIVERED_MESSAGE,
@@ -93,6 +95,15 @@ async def async_setup_entry(
             async_add_entities(
                 SeventeenTrackPackageSensor(coordinator, number) for number in new
             )
+
+    # Package sensors used to get their entity ID from the package name; move
+    # them to the tracking-number one. Done once at setup, so IDs the user
+    # changed by hand afterwards are left alone.
+    for reg_entry in er.async_entries_for_config_entry(registry, config_entry.entry_id):
+        if reg_entry.domain == "sensor" and reg_entry.unique_id.startswith(
+            unique_id_prefix
+        ):
+            _async_migrate_entity_id(registry, reg_entry, unique_id_prefix)
 
     _async_sync_package_entities()
     config_entry.async_on_unload(
@@ -179,6 +190,8 @@ class SeventeenTrackPackageSensor(SeventeenTrackSensor):
         """Initialize the sensor."""
         super().__init__(coordinator)
         self._tracking_number = tracking_number
+        # Entity ID from the tracking number (unique), not the package name.
+        self.entity_id = package_entity_id(tracking_number)
         self._attr_unique_id = UNIQUE_ID_TEMPLATE.format(
             coordinator.account_id, tracking_number
         )
@@ -219,6 +232,33 @@ class SeventeenTrackPackageSensor(SeventeenTrackSensor):
             ATTR_TRACKING_INFO_LANGUAGE: package.tracking_info_language,
             ATTR_TRACKING_NUMBER: package.tracking_number,
         }
+
+
+def package_entity_id(tracking_number: str) -> str:
+    """Return the entity ID of a package sensor."""
+    return ENTITY_ID_TEMPLATE.format(slugify(tracking_number))
+
+
+@callback
+def _async_migrate_entity_id(
+    registry: er.EntityRegistry, reg_entry: er.RegistryEntry, unique_id_prefix: str
+) -> None:
+    """Rename a package sensor created with a name-based entity ID."""
+    wanted_id = package_entity_id(reg_entry.unique_id.removeprefix(unique_id_prefix))
+    # Only touch IDs that still look auto-generated; leave custom ones alone.
+    if reg_entry.entity_id == wanted_id or not reg_entry.entity_id.startswith(
+        ENTITY_ID_TEMPLATE.format("")
+    ):
+        return
+    if registry.async_get(wanted_id) is not None:
+        LOGGER.warning(
+            "Can't rename %s to %s: that entity ID is already taken",
+            reg_entry.entity_id,
+            wanted_id,
+        )
+        return
+    LOGGER.info("Renaming %s to %s", reg_entry.entity_id, wanted_id)
+    registry.async_update_entity(reg_entry.entity_id, new_entity_id=wanted_id)
 
 
 @callback

@@ -68,7 +68,7 @@ async def test_package_error(
     mock_seventeentrack.return_value.profile.summary.return_value = {}
 
     await init_integration(hass, mock_config_entry)
-    assert hass.states.get("sensor.17track_package_friendly_name_1") is None
+    assert hass.states.get("sensor.17track_package_456") is None
 
 
 async def test_summary_error(
