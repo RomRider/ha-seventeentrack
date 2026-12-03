@@ -1,0 +1,80 @@
+name: Release
+
+# Manually triggered from the Actions tab ("Run workflow").
+# python-semantic-release (config: pyproject.toml's [tool.semantic_release])
+# derives the next version from Conventional Commits since the last tag
+# (fix: -> patch, feat: -> minor, feat!: / BREAKING CHANGE -> major), stamps it
+# into manifest.json, updates CHANGELOG.md, zips the component, commits
+# "chore(release): vX.Y.Z", tags, pushes, and creates the GitHub release. The
+# publish step then attaches dist/seventeentrack.zip, the asset HACS installs.
+#
+# Pick a bump other than "auto" to force it (e.g. when the commits since the
+# last release aren't Conventional Commits).
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: "Version bump (auto = derived from commits)"
+        type: choice
+        options:
+          - auto
+          - patch
+          - minor
+          - major
+        default: auto
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  test:
+    uses: ./.github/workflows/test.yml
+
+  release:
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      - name: Install python-semantic-release
+        run: pip install python-semantic-release==10.7.0
+
+      - name: Version, changelog, build, commit, tag, release
+        id: version
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GIT_COMMIT_AUTHOR: "github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>"
+          BUMP: ${{ inputs.bump }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          args=()
+          if [ "$BUMP" != "auto" ]; then args+=("--$BUMP"); fi
+
+          before=$(git rev-parse HEAD)
+          semantic-release -v version "${args[@]}"
+          if [ "$(git rev-parse HEAD)" != "$before" ]; then
+            echo "released=true" >> "$GITHUB_OUTPUT"
+            echo "tag=$(git describe --tags --exact-match HEAD)" >> "$GITHUB_OUTPUT"
+          else
+            echo "No release-worthy commits since the last tag; nothing released." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload seventeentrack.zip to the release
+        if: steps.version.outputs.released == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: semantic-release -v publish --tag "${{ steps.version.outputs.tag }}"

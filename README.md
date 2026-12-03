@@ -118,3 +118,20 @@ PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 .venv/bin/python -m pytest \
 
 Plugin autoload is turned off because one of the auto-loaded plugins imports `httpx`
 before Home Assistant can alias it.
+
+### Releasing
+
+Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/):
+`fix: …` for bug fixes, `feat: …` for new features, `feat!: …` (or a
+`BREAKING CHANGE:` footer) for breaking changes. Other types (`docs:`, `ci:`,
+`chore:`, `test:`, `refactor:`) don't trigger a release.
+
+To release, run the **Release** workflow from the Actions tab on `main`. It runs the
+tests, then [python-semantic-release](https://python-semantic-release.readthedocs.io/)
+picks the next version from the commits since the last tag, writes it into
+`manifest.json`, adds the entry to `CHANGELOG.md`, tags, and publishes a GitHub
+release with `seventeentrack.zip` attached, which is what HACS installs. Choose
+`patch`/`minor`/`major` instead of `auto` to force the bump.
+
+Preview the next version locally with
+`uvx --from python-semantic-release==10.7.0 semantic-release --noop version --print`.

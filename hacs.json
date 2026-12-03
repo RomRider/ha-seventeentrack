@@ -1,4 +1,7 @@
 {
   "name": "17TRACK (fork)",
-  "homeassistant": "2026.12.0"
+  "homeassistant": "2026.12.0",
+  "render_readme": true,
+  "zip_release": true,
+  "filename": "seventeentrack.zip"
 }

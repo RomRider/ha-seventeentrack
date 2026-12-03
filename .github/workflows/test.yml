@@ -1,0 +1,31 @@
+name: Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      - name: Install dependencies
+        run: pip install pytest-homeassistant==2026.12.0 pyseventeentrack==1.2.0
+
+      - name: Run tests
+        # Autoload is off because an auto-loaded plugin imports httpx before
+        # Home Assistant can alias it (see README).
+        env:
+          PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
+        run: >
+          python -m pytest
+          -p pytest_homeassistant.bootstrap -p pytest_asyncio.plugin
+          -p pytest_freezer -p syrupy -p pytest_socket
+          -p pytest_aiohttp.plugin -p pytest_timeout

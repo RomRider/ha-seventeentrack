@@ -1,0 +1,30 @@
+[tool.semantic_release]
+version_variables = ["custom_components/seventeentrack/manifest.json:version"]
+tag_format = "v{version}"
+commit_message = "chore(release): v{version}"
+# Never cut 0.x versions: the first release is 1.0.0.
+allow_zero_version = false
+# Runs after the version is stamped into manifest.json, before the release
+# commit. HACS zip-release convention: <domain>.zip with the component's files
+# at the zip root (see hacs.json).
+build_command = """
+rm -rf dist && mkdir dist \
+&& cd custom_components/seventeentrack \
+&& zip -r ../../dist/seventeentrack.zip . -x '__pycache__/*'
+"""
+
+[tool.semantic_release.branches.main]
+match = "main"
+prerelease = false
+
+[tool.semantic_release.changelog]
+mode = "update"
+insertion_flag = "<!-- version list -->"
+exclude_commit_patterns = ['''chore\(release\):.*''']
+
+[tool.semantic_release.changelog.default_templates]
+changelog_file = "CHANGELOG.md"
+
+[tool.semantic_release.publish]
+dist_glob_patterns = ["dist/seventeentrack.zip"]
+upload_to_vcs_release = true
