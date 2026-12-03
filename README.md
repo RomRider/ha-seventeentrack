@@ -113,7 +113,7 @@ python -m venv .venv
 .venv/bin/pip install pytest-homeassistant==2026.12.0 pyseventeentrack==1.2.0
 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 .venv/bin/python -m pytest \
   -p pytest_homeassistant.bootstrap -p pytest_asyncio.plugin -p pytest_freezer \
-  -p syrupy -p pytest_socket -p pytest_aiohttp.plugin -p pytest_timeout
+  -p syrupy -p pytest_socket -p pytest_aiohttp.plugin
 ```
 
 Plugin autoload is turned off because one of the auto-loaded plugins imports `httpx`

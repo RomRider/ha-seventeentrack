@@ -28,4 +28,4 @@ jobs:
           python -m pytest
           -p pytest_homeassistant.bootstrap -p pytest_asyncio.plugin
           -p pytest_freezer -p syrupy -p pytest_socket
-          -p pytest_aiohttp.plugin -p pytest_timeout
+          -p pytest_aiohttp.plugin
