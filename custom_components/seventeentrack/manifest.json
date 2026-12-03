@@ -1,14 +1,17 @@
 {
   "domain": "seventeentrack",
   "name": "17TRACK",
-  "codeowners": [],
+  "codeowners": [
+    "@RomRider"
+  ],
   "config_flow": true,
   "connectivity": [
     "cloud"
   ],
-  "documentation": "https://www.home-assistant.io/integrations/seventeentrack",
+  "documentation": "https://github.com/RomRider/ha-seventeentrack",
   "integration_type": "service",
   "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/RomRider/ha-seventeentrack/issues",
   "loggers": [
     "pyseventeentrack"
   ],

@@ -1,46 +1,112 @@
-# ha-seventeentrack
+# 17TRACK for Home Assistant (fork)
 
-Fork of the Home Assistant core `seventeentrack` (17TRACK) integration, packaged as a
-custom component. Forked from `home-assistant/core` tag **2026.12.0**
-(`homeassistant/components/seventeentrack`, commit 7574142).
+Track your 17TRACK parcels in Home Assistant, with a sensor for each package.
 
-Because it keeps the `seventeentrack` domain, it overrides the built-in integration
-and existing config entries keep working.
+This is a fork of the built-in 17TRACK integration that fixes what the official
+version broke:
 
-## Install
+- **Package details are back.** Each parcel gets its own sensor showing its status,
+  where it is, and the latest tracking update. The official integration removed these
+  in 2025.
+- **It keeps working.** The official integration stops updating once your 17TRACK
+  login expires, until you restart Home Assistant. This version logs in again
+  automatically.
+- **Options apply straight away.** Changing "show archived" or "show delivered" no
+  longer needs a restart.
 
-Copy (or symlink) `custom_components/seventeentrack` into your Home Assistant
-`config/custom_components/` directory and restart.
+## Installation
 
-Requires Home Assistant >= 2026.12.0 (the code uses `probatio` and
-`CommonServiceArgument`, which older releases don't have).
+### With HACS (recommended)
 
-## Differences from upstream
+[![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=RomRider&repository=ha-seventeentrack&category=integration)
 
-Fixes:
+1. Click the button above. If it doesn't work, open **HACS** in Home Assistant, go to
+   the **⋮** menu → **Custom repositories**, add
+   `https://github.com/RomRider/ha-seventeentrack` with the type **Integration**.
+2. Click **Download**.
+3. Restart Home Assistant.
 
-- **Package details are back.** Upstream removed the per-package sensors in 2025.
-  The fork creates `sensor.17track_package_<name>` again for each package (state is
-  the status, with location, info text, timestamp, countries and tracking number as
-  attributes). It also adds back the `packages` attribute on the summary sensors.
-  Package sensors are added and removed as packages come and go. Delivered packages
-  are removed when "show delivered" is off, and a persistent notification is raised
-  once when a package becomes delivered.
-- **Data no longer stops updating after a while.** The 17track login session expires
-  and upstream never logged in again, so every refresh failed until HA restarted.
-  The coordinator (and the services) now log in again and retry once when the API
-  reports the session is gone.
-- **Reload / options changes work.** Upstream has no `async_unload_entry`, so the
-  entry can't be unloaded or reloaded. The options flow now reloads the entry so
-  "show archived/delivered" changes apply immediately.
+### Manually
 
-Packaging:
+1. Download this repository.
+2. Copy the `custom_components/seventeentrack` folder into the `custom_components`
+   folder of your Home Assistant configuration (create it if it doesn't exist).
+3. Restart Home Assistant.
 
-- `strings.json` references resolved into `translations/en.json` (custom components
-  can't use `[%key:...%]` references).
-- `version` added to `manifest.json`.
+Requires Home Assistant **2026.12** or newer.
 
-## Tests
+## Setup
+
+[![Open your Home Assistant instance and start setting up 17TRACK.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=seventeentrack)
+
+Go to **Settings → Devices & services → Add integration**, search for **17TRACK**, and
+sign in with your 17TRACK account.
+
+**Already using the built-in 17TRACK integration?** Nothing to do: this version takes
+its place and keeps your existing setup. Home Assistant will show a warning in the log
+that a custom integration is replacing a built-in one; that's expected.
+
+## What you get
+
+**One sensor per package**, named after the package (or its tracking number if it has
+no name), for example `sensor.17track_package_new_headphones`.
+
+- State: the package status (In Transit, Ready to be Picked Up, Delivered, …)
+- Attributes: location, latest tracking info, last update time, origin and destination
+  country, package type, tracking number
+
+**One sensor per status** (In transit, Delivered, Alert, …) with the number of packages
+in that status, plus a `packages` attribute listing them.
+
+**A notification when a package is delivered.** Delivered packages disappear from your
+sensors unless you turn on "show delivered".
+
+### Options
+
+Under **Settings → Devices & services → 17TRACK → Configure**:
+
+| Option | What it does |
+| --- | --- |
+| Show archived | Also create sensors for packages you've archived in 17TRACK |
+| Show delivered | Keep sensors for delivered packages instead of removing them |
+
+### Actions
+
+The integration's actions still work as before, for use in automations and scripts:
+
+- `seventeentrack.get_packages`: list your packages, optionally filtered by status
+- `seventeentrack.add_package`: add a tracking number to your 17TRACK account
+- `seventeentrack.archive_package`: archive a package
+
+## Problems?
+
+[Open an issue](https://github.com/RomRider/ha-seventeentrack/issues). It helps to
+include debug logs; turn them on with:
+
+```yaml
+logger:
+  logs:
+    custom_components.seventeentrack: debug
+```
+
+Debug logs contain responses from 17TRACK, including your login. Look them over before
+sharing.
+
+---
+
+## Development
+
+Forked from `home-assistant/core` tag 2026.12.0 (commit 7574142). Changes from
+upstream:
+
+- Per-package sensors and the summary sensors' `packages` attribute restored.
+- The coordinator and actions log in again and retry once when 17TRACK reports the
+  session has expired.
+- `async_unload_entry` added, and the options flow reloads the entry.
+- `strings.json` references resolved into `translations/en.json`, `version` added to
+  `manifest.json`.
+
+Run the tests:
 
 ```sh
 python -m venv .venv
@@ -50,5 +116,5 @@ PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 .venv/bin/python -m pytest \
   -p syrupy -p pytest_socket -p pytest_aiohttp.plugin -p pytest_timeout
 ```
 
-(Plugin autoload is disabled because one of the auto-loaded plugins imports `httpx`
-before Home Assistant can alias it.)
+Plugin autoload is turned off because one of the auto-loaded plugins imports `httpx`
+before Home Assistant can alias it.
