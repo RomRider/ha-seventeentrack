@@ -1,0 +1,19 @@
+{
+  "domain": "seventeentrack",
+  "name": "17TRACK",
+  "codeowners": [],
+  "config_flow": true,
+  "connectivity": [
+    "cloud"
+  ],
+  "documentation": "https://www.home-assistant.io/integrations/seventeentrack",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "loggers": [
+    "pyseventeentrack"
+  ],
+  "requirements": [
+    "pyseventeentrack==1.2.0"
+  ],
+  "version": "2026.12.0.1"
+}
