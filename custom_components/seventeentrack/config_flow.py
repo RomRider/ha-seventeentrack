@@ -13,7 +13,7 @@ from homeassistant.core import callback
 from homeassistant.helpers import aiohttp_client
 from homeassistant.helpers.schema_config_entry_flow import (
     SchemaFlowFormStep,
-    SchemaOptionsFlowHandler,
+    SchemaOptionsFlowHandlerWithReload,
 )
 
 from .const import (
@@ -55,9 +55,9 @@ class SeventeenTrackConfigFlow(ConfigFlow, domain=DOMAIN):
     @override
     def async_get_options_flow(
         config_entry: SeventeenTrackConfigEntry,
-    ) -> SchemaOptionsFlowHandler:
+    ) -> SchemaOptionsFlowHandlerWithReload:
         """Get options flow for this handler."""
-        return SchemaOptionsFlowHandler(config_entry, OPTIONS_FLOW)
+        return SchemaOptionsFlowHandlerWithReload(config_entry, OPTIONS_FLOW)
 
     @override
     async def async_step_user(

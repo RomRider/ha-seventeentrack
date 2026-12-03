@@ -7,8 +7,8 @@ import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
 from homeassistant import config_entries
-from homeassistant.components.seventeentrack import DOMAIN
-from homeassistant.components.seventeentrack.const import (
+from custom_components.seventeentrack import DOMAIN
+from custom_components.seventeentrack.const import (
     CONF_SHOW_ARCHIVED,
     CONF_SHOW_DELIVERED,
 )

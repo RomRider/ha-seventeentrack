@@ -5,7 +5,7 @@ from datetime import timedelta
 from freezegun.api import FrozenDateTimeFactory
 from pytest_homeassistant.common import MockConfigEntry, async_fire_time_changed
 
-from homeassistant.components.seventeentrack.const import DEFAULT_SCAN_INTERVAL
+from custom_components.seventeentrack.const import DEFAULT_SCAN_INTERVAL
 from homeassistant.core import HomeAssistant
 
 

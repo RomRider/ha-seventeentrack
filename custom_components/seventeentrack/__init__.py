@@ -3,7 +3,7 @@
 from pyseventeentrack import Client as SeventeenTrackClient
 from pyseventeentrack.errors import SeventeenTrackError
 
-from homeassistant.const import CONF_PASSWORD, CONF_USERNAME, Platform
+from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers import config_validation as cv
@@ -35,14 +35,22 @@ async def async_setup_entry(
     session = async_create_clientsession(hass)
     client = SeventeenTrackClient(session=session)
 
-    try:
-        await client.profile.login(entry.data[CONF_USERNAME], entry.data[CONF_PASSWORD])
-    except SeventeenTrackError as err:
-        raise ConfigEntryNotReady from err
-
     seventeen_coordinator = SeventeenTrackCoordinator(hass, entry, client)
+
+    try:
+        await seventeen_coordinator.async_login()
+    except SeventeenTrackError as err:
+        raise ConfigEntryNotReady(f"Unable to log in to 17track: {err}") from err
+    seventeen_coordinator.account_id = client.profile.account_id
 
     await seventeen_coordinator.async_config_entry_first_refresh()
 
     entry.runtime_data = seventeen_coordinator
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+
+
+async def async_unload_entry(
+    hass: HomeAssistant, entry: SeventeenTrackConfigEntry
+) -> bool:
+    """Unload a config entry (needed for reloads and options changes)."""
+    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)

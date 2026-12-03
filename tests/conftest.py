@@ -7,7 +7,7 @@ from pyseventeentrack.package import Package
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
-from homeassistant.components.seventeentrack.const import (
+from custom_components.seventeentrack.const import (
     CONF_SHOW_ARCHIVED,
     CONF_SHOW_DELIVERED,
     DEFAULT_SHOW_ARCHIVED,
@@ -76,7 +76,7 @@ VALID_PLATFORM_CONFIG_FULL = {
 def mock_setup_entry() -> Generator[AsyncMock]:
     """Override async_setup_entry."""
     with patch(
-        "homeassistant.components.seventeentrack.async_setup_entry", return_value=None
+        "custom_components.seventeentrack.async_setup_entry", return_value=None
     ) as mock_setup_entry:
         yield mock_setup_entry
 
@@ -112,11 +112,11 @@ def mock_seventeentrack():
     mock_seventeentrack_api = AsyncMock()
     with (
         patch(
-            "homeassistant.components.seventeentrack.SeventeenTrackClient",
+            "custom_components.seventeentrack.SeventeenTrackClient",
             return_value=mock_seventeentrack_api,
         ),
         patch(
-            "homeassistant.components.seventeentrack.config_flow.SeventeenTrackClient",
+            "custom_components.seventeentrack.config_flow.SeventeenTrackClient",
             return_value=mock_seventeentrack_api,
         ) as mock_seventeentrack_api,
     ):

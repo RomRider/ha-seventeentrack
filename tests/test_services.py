@@ -6,8 +6,8 @@ import pytest
 from pytest_homeassistant.common import MockConfigEntry
 from syrupy.assertion import SnapshotAssertion
 
-from homeassistant.components.seventeentrack import DOMAIN
-from homeassistant.components.seventeentrack.services import SeventeenTrackService
+from custom_components.seventeentrack import DOMAIN
+from custom_components.seventeentrack.services import SeventeenTrackService
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError

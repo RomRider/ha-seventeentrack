@@ -100,8 +100,10 @@ async def _get_packages(call: ServiceCall) -> ServiceResponse:
 
     seventeen_coordinator = entry.runtime_data
     live_packages = sorted(
-        await seventeen_coordinator.client.profile.packages(
-            show_archived=seventeen_coordinator.show_archived
+        await seventeen_coordinator.async_call(
+            lambda: seventeen_coordinator.client.profile.packages(
+                show_archived=seventeen_coordinator.show_archived
+            )
         )
     )
 
@@ -125,8 +127,10 @@ async def _add_package(call: ServiceCall) -> None:
 
     seventeen_coordinator = entry.runtime_data
 
-    await seventeen_coordinator.client.profile.add_package(
-        tracking_number, friendly_name
+    await seventeen_coordinator.async_call(
+        lambda: seventeen_coordinator.client.profile.add_package(
+            tracking_number, friendly_name
+        )
     )
 
 
@@ -139,7 +143,9 @@ async def _archive_package(call: ServiceCall) -> None:
 
     seventeen_coordinator = entry.runtime_data
 
-    await seventeen_coordinator.client.profile.archive_package(tracking_number)
+    await seventeen_coordinator.async_call(
+        lambda: seventeen_coordinator.client.profile.archive_package(tracking_number)
+    )
 
 
 def _package_to_dict(package: Package) -> dict[str, Any]:
