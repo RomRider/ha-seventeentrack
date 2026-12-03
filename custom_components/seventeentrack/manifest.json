@@ -16,7 +16,7 @@
     "pyseventeentrack"
   ],
   "requirements": [
-    "pyseventeentrack==1.2.0"
+    "pyseventeentrack>=1.2.0"
   ],
   "version": "1.0.0"
 }
